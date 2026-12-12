@@ -26,7 +26,7 @@ import {
 const IncidentMap = dynamic(() => import("@/components/IncidentMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-72 w-full items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-xs text-zinc-500">
+    <div className="flex h-72 w-full items-center justify-center rounded-[6px] border border-[#293548] bg-[#070B16] text-xs text-[#94A3B8]">
       Loading 2-km Geo-Fence Radar Map...
     </div>
   ),
@@ -171,19 +171,19 @@ export default function RadarPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Good Samaritan Legal Verification Pass"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#060A14]/85 p-4 backdrop-blur-sm"
         >
-          <Card className="w-full max-w-md border-emerald-500/50 bg-zinc-950 shadow-2xl">
+          <Card className="w-full max-w-md rounded-[12px] border-[#10B981] bg-[#111827]">
             <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#10B981]/40 bg-[#10B981]/15 text-[#10B981]">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-base text-white">
-                    Good Samaritan Verification Pass
+                  <CardTitle className="text-base">
+                    Good Samaritan Legal Verification Pass
                   </CardTitle>
-                  <p className="font-mono text-xs text-emerald-400">
+                  <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold text-[#10B981]">
                     {passModal.pass_id}
                   </p>
                 </div>
@@ -192,39 +192,45 @@ export default function RadarPage() {
                 type="button"
                 aria-label="Close verification pass"
                 onClick={() => setPassModal(null)}
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                className="rounded-[6px] p-1 text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
-              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
+              <div className="space-y-2 rounded-[6px] border border-[#293548] bg-[#162032] p-3.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">Responder</span>
-                  <span className="font-semibold text-white">
+                  <span className="text-[#94A3B8]">Responder</span>
+                  <span className="font-semibold text-[#F1F5F9]">
                     {passModal.helper_name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">Incident ID</span>
-                  <span className="font-mono text-emerald-300">
+                  <span className="text-[#94A3B8]">Incident ID</span>
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[#22D3EE]">
                     {passModal.incident_id ?? "UNASSIGNED"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">Verified At</span>
-                  <span className="font-mono text-xs text-zinc-300">
-                    {new Date(passModal.timestamp).toLocaleTimeString("en-IN")}
+                  <span className="text-[#94A3B8]">Verified At</span>
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] tabular-nums text-[#F1F5F9]">
+                    {new Date(passModal.timestamp).toLocaleTimeString("en-IN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                      hour12: false,
+                    })}{" "}
+                    IST
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-100">
+              <div className="rounded-[6px] border border-[#10B981]/40 bg-[#052E16]/40 p-3 text-xs leading-relaxed text-[#F1F5F9]">
                 {passModal.legal_protection_note}
               </div>
 
               <Button
-                className="w-full bg-emerald-600 hover:bg-emerald-500"
+                className="w-full bg-[#10B981] font-bold text-[#052E16] hover:bg-[#34D399]"
                 onClick={() => setPassModal(null)}
               >
                 <CheckCircle2 className="h-4 w-4" />
@@ -236,20 +242,22 @@ export default function RadarPage() {
       )}
 
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              2-km Good Samaritan Radar
+        {/* Page Header */}
+        <section className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold tracking-tight text-[#F1F5F9] sm:text-[28px]">
+              2-km Good Samaritan Community Radar
             </h1>
-            <p className="text-sm text-zinc-400">
-              Nearby verified bystanders alerted within 2.0 km of active crashes
+            <p className="text-sm text-[#94A3B8]">
+              Geo-fenced first-responder dispatch within 2.0 km and instant
+              Motor Vehicles Act Section 134A legal protection passes.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Badge variant="neutral" className="font-mono">
-              {helpers.length} HELPERS ONLINE
-            </Badge>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="rounded-full border border-[#293548] bg-[#162032] px-3.5 py-1.5 font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold tabular-nums text-[#22D3EE]">
+              GEO-FENCE: 2.0 KM • {latestIncident?.id ?? "STANDBY"}
+            </div>
             {realtimeStatus === "live" && (
               <Badge variant="success" className="gap-1.5">
                 <Radio className="h-3 w-3 animate-pulse" />
@@ -263,30 +271,33 @@ export default function RadarPage() {
               <Badge variant="warning">SUPABASE NOT CONFIGURED</Badge>
             )}
           </div>
-        </div>
+        </section>
 
         {errorMessage && (
-          <Card className="border-red-500/40 bg-red-950/40">
-            <CardContent className="p-4 text-sm text-red-200">
-              <span className="font-mono">{errorMessage}</span>
+          <Card className="border-[#E11D48] bg-[#4C0519]/40">
+            <CardContent className="p-4 text-sm text-[#FFE4E6]">
+              <span className="font-[family-name:var(--font-jetbrains-mono)]">
+                {errorMessage}
+              </span>
             </CardContent>
           </Card>
         )}
 
         {latestIncident && (
-          <Card className="border-red-500/40 bg-red-950/20">
+          <Card className="border-[#E11D48]/50 bg-[#162032]">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base text-red-300">
-                <AlertOctagon className="h-4 w-4 text-red-500" />
+              <CardTitle className="flex items-center gap-2 text-base text-[#FB7185]">
+                <AlertOctagon className="h-4 w-4" />
                 Active Crash Beacon Within 2 km — {latestIncident.id}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-300">
-              <span className="flex items-center gap-1.5 font-mono">
-                <MapPin className="h-3.5 w-3.5 text-red-400" />
-                {latestIncident.lat.toFixed(4)}, {latestIncident.lng.toFixed(4)}
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#F1F5F9]">
+              <span className="flex items-center gap-1.5 font-[family-name:var(--font-jetbrains-mono)] tabular-nums text-[#22D3EE]">
+                <MapPin className="h-3.5 w-3.5 text-[#FB7185]" />
+                {latestIncident.lat.toFixed(4)}° N,{" "}
+                {latestIncident.lng.toFixed(4)}° E
               </span>
-              <span>
+              <span className="text-[#94A3B8]">
                 {latestIncident.kinematics_inference ??
                   `${latestIncident.peak_g_force}G Impact`}
               </span>
@@ -297,108 +308,119 @@ export default function RadarPage() {
           </Card>
         )}
 
-        <Card className="border-zinc-800 bg-zinc-900/90">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Radar className="h-4 w-4 text-red-400" />
-              2.0 km Geo-Fence &amp; Responder Positions
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <IncidentMap
-              mode="radar"
-              incident={latestIncident}
-              helpers={helpers}
-            />
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* 2-km Geo-Fence Map (6 cols) */}
+          <Card className="lg:col-span-6">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Radar className="h-4 w-4 text-[#22D3EE]" />
+                2-km Geo-Fence Map
+              </CardTitle>
+              <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs tabular-nums text-[#94A3B8]">
+                {helpers.length} HELPERS IN RANGE
+              </span>
+            </CardHeader>
+            <CardContent>
+              <IncidentMap
+                mode="radar"
+                incident={latestIncident}
+                helpers={helpers}
+              />
+            </CardContent>
+          </Card>
 
-        {loading ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
-            Scanning 2-km responder radar...
-          </div>
-        ) : helpers.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-12 text-center">
-            <Radar className="mx-auto mb-3 h-8 w-8 text-zinc-600" />
-            <p className="text-base font-medium text-zinc-300">
-              No active helpers registered
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-3">
-            {helpers.map((helper) => {
-              const distanceLabel = latestIncident
-                ? formatDistance(
-                    haversineKm(
-                      helper.lat,
-                      helper.lng,
-                      latestIncident.lat,
-                      latestIncident.lng
-                    )
-                  )
-                : null;
+          {/* Nearby Helper Dispatch List (6 cols) */}
+          <Card className="lg:col-span-6">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+              <CardTitle className="text-lg">
+                Nearby Helper Dispatch List
+              </CardTitle>
+              <span className="text-xs font-semibold text-[#94A3B8]">
+                Sorted by Distance
+              </span>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="rounded-[6px] border border-[#293548] bg-[#111827] p-8 text-center text-sm text-[#94A3B8]">
+                  Scanning 2-km responder radar...
+                </div>
+              ) : helpers.length === 0 ? (
+                <div className="rounded-[6px] border border-dashed border-[#293548] bg-[#111827] p-10 text-center">
+                  <Radar className="mx-auto mb-3 h-8 w-8 text-[#475569]" />
+                  <p className="text-sm font-medium text-[#F1F5F9]">
+                    No active helpers registered
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {helpers.map((helper) => {
+                    const distanceLabel = latestIncident
+                      ? formatDistance(
+                          haversineKm(
+                            helper.lat,
+                            helper.lng,
+                            latestIncident.lat,
+                            latestIncident.lng
+                          )
+                        )
+                      : null;
 
-              const statusVariant =
-                helper.status === "ON_SCENE"
-                  ? "success"
-                  : helper.status === "ALERTED"
-                    ? "critical"
-                    : "neutral";
+                    const statusVariant =
+                      helper.status === "ON_SCENE"
+                        ? "success"
+                        : helper.status === "ALERTED"
+                          ? "critical"
+                          : "neutral";
 
-              return (
-                <Card key={helper.id} className="border-zinc-800 bg-zinc-900">
-                  <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
-                    <div>
-                      <CardTitle className="text-base text-white">
-                        {helper.name}
-                      </CardTitle>
-                      <p className="mt-1 font-mono text-xs text-zinc-400">
-                        {helper.lat.toFixed(4)}, {helper.lng.toFixed(4)}
-                      </p>
-                    </div>
-                    <Badge variant={statusVariant}>{helper.status}</Badge>
-                  </CardHeader>
+                    return (
+                      <div
+                        key={helper.id}
+                        className="flex flex-col gap-3 rounded-[8px] border border-[#293548] bg-[#111827] p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[#F1F5F9]">
+                              {helper.name}
+                            </span>
+                            <Badge variant={statusVariant}>
+                              {helper.status}
+                            </Badge>
+                          </div>
+                          <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs tabular-nums text-[#94A3B8]">
+                            {distanceLabel
+                              ? `${distanceLabel} to SOS`
+                              : `${helper.lat.toFixed(4)}, ${helper.lng.toFixed(4)}`}
+                            {helper.assigned_incident_id
+                              ? ` • ${helper.assigned_incident_id}`
+                              : ""}
+                          </p>
+                        </div>
 
-                  <CardContent className="space-y-3 text-xs">
-                    {distanceLabel && (
-                      <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2">
-                        <span className="text-zinc-400">Distance to SOS</span>
-                        <span className="font-mono font-semibold text-white">
-                          {distanceLabel}
-                        </span>
+                        <Button
+                          size="sm"
+                          variant={
+                            helper.status === "ON_SCENE"
+                              ? "outline"
+                              : "default"
+                          }
+                          disabled={respondingId === helper.id}
+                          onClick={() => void handleRespond(helper.id)}
+                        >
+                          <UserCheck className="h-4 w-4" />
+                          {respondingId === helper.id
+                            ? "Issuing Pass..."
+                            : helper.status === "ON_SCENE"
+                              ? "View Verification Pass"
+                              : "I Am At The Scene"}
+                        </Button>
                       </div>
-                    )}
-
-                    {helper.assigned_incident_id && (
-                      <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2">
-                        <span className="text-zinc-400">Assigned SOS</span>
-                        <span className="font-mono text-red-300">
-                          {helper.assigned_incident_id}
-                        </span>
-                      </div>
-                    )}
-
-                    <Button
-                      className="w-full"
-                      variant={
-                        helper.status === "ON_SCENE" ? "secondary" : "default"
-                      }
-                      disabled={respondingId === helper.id}
-                      onClick={() => void handleRespond(helper.id)}
-                    >
-                      <UserCheck className="h-4 w-4" />
-                      {respondingId === helper.id
-                        ? "Issuing Pass..."
-                        : helper.status === "ON_SCENE"
-                          ? "View Verification Pass"
-                          : "I Am At The Scene"}
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </>
   );

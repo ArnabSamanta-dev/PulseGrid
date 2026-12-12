@@ -10,6 +10,7 @@ import {
   Mic,
   MicOff,
   PhoneCall,
+  Shield,
   ShieldAlert,
   ShieldCheck,
   Siren,
@@ -54,7 +55,7 @@ export default function SentinelPage() {
   const [gpsSource, setGpsSource] = useState<"default" | "live">("default");
   const [motionEnabled, setMotionEnabled] = useState(false);
   const [motionError, setMotionError] = useState<string | null>(null);
-  const [liveGForce, setLiveGForce] = useState<number>(1.0);
+  const [liveGForce, setLiveGForce] = useState<number>(0.98);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedIncident, setConfirmedIncident] =
     useState<ImpactApiResponse | null>(null);
@@ -469,7 +470,7 @@ export default function SentinelPage() {
 
     if (motionEnabled) {
       setMotionEnabled(false);
-      setLiveGForce(1.0);
+      setLiveGForce(0.98);
       return;
     }
 
@@ -540,6 +541,13 @@ export default function SentinelPage() {
     (silenceCountdown / SILENCE_TIMEOUT_SECONDS) * 100
   );
 
+  // Radial gauge arc math (0.0G .. 8.0G across 188.5 arc length)
+  const displayedG = confirmedIncident?.peak_g_force ?? liveGForce;
+  const displayedSpeed = confirmedIncident?.pre_crash_kmh ?? 42;
+  const displayedTilt = confirmedIncident?.tilt_deg ?? 2;
+  const arcRatio = Math.min(1, Math.max(0, displayedG / 8.0));
+  const arcOffset = Number((188.5 * (1 - arcRatio)).toFixed(1));
+
   return (
     <>
       {pendingCrash && (
@@ -549,42 +557,42 @@ export default function SentinelPage() {
           aria-label="Emergency Crash Confirmation"
           className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 transition-colors duration-150 ${
             strobePhase
-              ? "bg-red-600 text-white"
-              : "bg-zinc-950 text-red-500 ring-8 ring-inset ring-red-500"
+              ? "bg-[#E11D48] text-white"
+              : "bg-[#060A14] text-[#FB7185] ring-8 ring-inset ring-[#E11D48]"
           }`}
         >
-          <div className="w-full max-w-lg space-y-6 rounded-2xl border-2 border-white/30 bg-zinc-950/90 p-8 text-center text-white shadow-2xl backdrop-blur">
-            <div className="flex items-center justify-center gap-2 text-red-400">
-              <Siren className="h-8 w-8 animate-bounce" />
-              <span className="text-sm font-bold uppercase tracking-widest">
+          <div className="strobe-active w-full max-w-lg space-y-6 rounded-[12px] border-2 border-[#FB7185] bg-[#0B1120]/95 p-6 text-center text-[#F1F5F9] backdrop-blur sm:p-8">
+            <div className="flex items-center justify-center gap-2 text-[#FB7185]">
+              <Siren className="h-7 w-7 animate-bounce" />
+              <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold uppercase tracking-widest">
                 Night Strobe Beacon Active
               </span>
               <Volume2 className="h-5 w-5 animate-pulse" />
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm font-medium text-zinc-300">
+              <p className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-[#F1F5F9]">
                 {pendingCrash.label}
               </p>
-              <p className="font-mono text-xs text-zinc-400">
+              <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs tabular-nums text-[#94A3B8]">
                 {pendingCrash.peakG}G @ {pendingCrash.preCrashKmh} km/h · Tilt{" "}
                 {pendingCrash.tiltDeg}°
               </p>
             </div>
 
-            <div className="mx-auto flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-red-500 bg-red-950/70">
-              <span className="font-mono text-6xl font-black text-white">
+            <div className="mx-auto flex h-36 w-36 flex-col items-center justify-center rounded-full border-4 border-[#E11D48] bg-[#4C0519]/40">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-6xl font-bold tabular-nums text-white">
                 {countdown}
               </span>
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-red-300">
+              <span className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-semibold uppercase tracking-widest text-[#FDA4AF]">
                 Seconds
               </span>
             </div>
 
-            <p className="text-sm text-zinc-300">
+            <p className="text-sm text-[#94A3B8]">
               Automatic SOS dispatch to nearest trauma hospital &amp; 2-km Good
               Samaritan Radar in{" "}
-              <span className="font-mono font-bold text-white">
+              <span className="font-[family-name:var(--font-jetbrains-mono)] font-bold tabular-nums text-white">
                 {countdown}s
               </span>
               .
@@ -593,9 +601,8 @@ export default function SentinelPage() {
             <div className="space-y-3">
               <Button
                 size="lg"
-                variant="secondary"
                 onClick={cancelCountdown}
-                className="w-full border-2 border-emerald-400 bg-emerald-600 py-7 text-lg font-extrabold text-white hover:bg-emerald-500"
+                className="h-14 w-full border-2 border-[#10B981] bg-[#10B981] text-base font-extrabold text-[#052E16] hover:bg-[#34D399]"
               >
                 I AM OKAY — CANCEL DISPATCH
               </Button>
@@ -612,37 +619,76 @@ export default function SentinelPage() {
         </div>
       )}
 
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              Sentinel Mobile Beacon
-            </h1>
-            <p className="text-sm text-zinc-400">
-              Victim telemetry, strobe countdown &amp; autonomous voice triage
-            </p>
-          </div>
-          <Badge variant={motionEnabled ? "success" : "neutral"}>
-            {motionEnabled ? "SENSOR ARMED" : "STANDBY MODE"}
-          </Badge>
-        </div>
+      <div className="space-y-6">
+        {/* Visual Hero Corridor Banner */}
+        <section className="relative overflow-hidden rounded-[12px] border border-[#293548] bg-gradient-to-r from-[#070B16] via-[#111827] to-[#162032] p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#22D3EE]" />
+                <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                  IMU 100Hz LOCKED • EM BYPASS / BELEGHATA CORRIDOR
+                </span>
+              </div>
+              <h1 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold tracking-tight text-[#F1F5F9] sm:text-[28px]">
+                Sentinel Crash Telemetry &amp; Voice Triage
+              </h1>
+              <p className="text-sm text-[#94A3B8]">
+                Autonomous kinematics impact filtering, 15-second night strobe
+                false-alarm cancellation, and multilingual speakerphone triage.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-[#22D3EE]" />
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold tabular-nums text-[#F1F5F9]">
+                    {coords.lat.toFixed(4)}° N, {coords.lng.toFixed(4)}° E
+                  </span>
+                  <Badge variant={gpsSource === "live" ? "success" : "cyan"}>
+                    {gpsSource === "live" ? "LIVE GPS" : "DEFAULT CORRIDOR"}
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Shield className="h-4 w-4 text-[#FB7185]" />
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold text-[#F1F5F9]">
+                    False-Drop Filter: Active (&lt;15 km/h)
+                  </span>
+                </div>
+              </div>
+            </div>
 
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={refreshGps}>
+                <Compass className="h-3.5 w-3.5 text-[#22D3EE]" />
+                Refresh GPS
+              </Button>
+              <Button
+                variant={motionEnabled ? "secondary" : "outline"}
+                size="sm"
+                onClick={toggleMotionSensor}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                {motionEnabled ? "Motion Sensors: Armed" : "Enable Motion Sensors"}
+              </Button>
+            </div>
+          </div>
+          {motionError && (
+            <p className="mt-3 text-xs text-[#F59E0B]">{motionError}</p>
+          )}
+        </section>
+
+        {/* Status Banners */}
         {falseAlarmMessage && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-4 text-emerald-100"
+            className="flex items-start gap-3 rounded-[8px] border border-[#10B981] bg-[#1E293B] p-4"
           >
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-emerald-300">
-                  {falseAlarmMessage}
-                </p>
-                <p className="text-xs text-emerald-200/80">
-                  Kinematics filter ignored the impact (speed &lt; 15 km/h). No
-                  incident was created and no ambulance was dispatched.
-                </p>
-              </div>
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold text-[#10B981]">{falseAlarmMessage}</p>
+              <p className="text-xs text-[#94A3B8]">
+                Kinematics filter ignored the impact (speed &lt; 15 km/h). No
+                incident was created and no ambulance was dispatched.
+              </p>
             </div>
           </div>
         )}
@@ -650,44 +696,170 @@ export default function SentinelPage() {
         {confirmedIncident && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-4 text-emerald-100"
+            className="flex items-start gap-3 rounded-[8px] border border-[#10B981] bg-[#1E293B] p-4"
           >
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-emerald-300">
-                  SOS Dispatched — {confirmedIncident.id}
-                </p>
-                <p className="text-zinc-200">
-                  Matched Hospital:{" "}
-                  <span className="font-semibold text-white">
-                    {confirmedIncident.matched_hospital?.name ??
-                      confirmedIncident.assigned_hospital_name ??
-                      "Pending"}
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" />
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold text-[#10B981]">
+                SOS Dispatched — {confirmedIncident.id}
+              </p>
+              <p className="text-[#F1F5F9]">
+                Matched Hospital:{" "}
+                <span className="font-semibold text-[#22D3EE]">
+                  {confirmedIncident.matched_hospital?.name ??
+                    confirmedIncident.assigned_hospital_name ??
+                    "Pending"}
+                </span>
+                {confirmedIncident.matched_hospital?.distance_km != null && (
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[#94A3B8]">
+                    {" "}
+                    ({confirmedIncident.matched_hospital.distance_km} km)
                   </span>
-                  {confirmedIncident.matched_hospital?.distance_km != null && (
-                    <span className="font-mono text-xs text-emerald-300">
-                      {" "}
-                      ({confirmedIncident.matched_hospital.distance_km} km)
-                    </span>
-                  )}
-                </p>
-                <p className="font-mono text-xs text-emerald-300/80">
-                  Severity {confirmedIncident.severity_score}/10 ·{" "}
-                  {confirmedIncident.alerted_helpers_count ?? 0} Good
-                  Samaritan(s) alerted within 2 km
-                </p>
-              </div>
+                )}
+              </p>
+              <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs tabular-nums text-[#94A3B8]">
+                Severity {confirmedIncident.severity_score}/10 ·{" "}
+                {confirmedIncident.alerted_helpers_count ?? 0} Good Samaritan(s)
+                alerted within 2 km
+              </p>
             </div>
           </div>
         )}
 
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-[8px] border border-[#E11D48] bg-[#4C0519]/40 p-4 text-sm text-[#FFE4E6]"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#FB7185]" />
+            <div>
+              <p className="font-semibold">Failed to transmit SOS impact</p>
+              <p className="mt-1 font-[family-name:var(--font-jetbrains-mono)] text-xs">
+                {submitError}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Visual Telemetry Gauges */}
+        <section
+          aria-label="Live Crash Telemetry Monitor"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <Card className="flex flex-col justify-between p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#94A3B8]">
+                Peak Impact G-Force
+              </span>
+              <Gauge className="h-4 w-4 text-[#FB7185]" />
+            </div>
+            <div className="flex items-center justify-center py-2">
+              <svg
+                viewBox="0 0 160 95"
+                className="h-24 w-40 overflow-visible"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 20 82 A 60 60 0 0 1 140 82"
+                  fill="none"
+                  stroke="#293548"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 20 82 A 60 60 0 0 1 140 82"
+                  fill="none"
+                  stroke={displayedG >= 4.0 ? "#E11D48" : "#22D3EE"}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray="188.5"
+                  strokeDashoffset={arcOffset}
+                />
+                <text
+                  x="80"
+                  y="72"
+                  textAnchor="middle"
+                  fill="#F1F5F9"
+                  fontSize="22"
+                  fontWeight="700"
+                  fontFamily="Space Grotesk, sans-serif"
+                >
+                  {displayedG.toFixed(2)} G
+                </text>
+              </svg>
+            </div>
+            <div className="flex items-center justify-between border-t border-[#293548] pt-2 font-[family-name:var(--font-jetbrains-mono)] text-[11px] tabular-nums text-[#94A3B8]">
+              <span>0.0 G</span>
+              <span>Trigger &gt; 4.0 G</span>
+              <span>8.0 G</span>
+            </div>
+          </Card>
+
+          <Card className="flex flex-col justify-between p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#94A3B8]">
+                GPS Ground Speed
+              </span>
+              <Badge variant="cyan">CRUISE</Badge>
+            </div>
+            <div className="py-3">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tabular-nums text-[#F1F5F9]">
+                {displayedSpeed} km/h
+              </span>
+            </div>
+            <p className="border-t border-[#293548] pt-2 text-[11px] text-[#94A3B8]">
+              Impacts below 15 km/h are filtered as phone drops.
+            </p>
+          </Card>
+
+          <Card className="flex flex-col justify-between p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#94A3B8]">
+                Vehicle Tilt Angle
+              </span>
+              <Badge variant={displayedTilt > 70 ? "critical" : "neutral"}>
+                {displayedTilt > 70 ? "EJECTION RISK" : "NOMINAL"}
+              </Badge>
+            </div>
+            <div className="py-3">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tabular-nums text-[#F1F5F9]">
+                {displayedTilt}°
+              </span>
+            </div>
+            <p className="border-t border-[#293548] pt-2 text-[11px] text-[#94A3B8]">
+              Tilt &gt; 70° escalates ATLS cervical spine protocol.
+            </p>
+          </Card>
+
+          <Card className="flex flex-col justify-between p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#94A3B8]">
+                Sentinel Status
+              </span>
+              <Badge variant={motionEnabled ? "success" : "neutral"}>
+                {motionEnabled ? "ARMED" : "STANDBY"}
+              </Badge>
+            </div>
+            <div className="py-3">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-[#22D3EE]">
+                {confirmedIncident
+                  ? confirmedIncident.id
+                  : "Ready for Telemetry"}
+              </span>
+            </div>
+            <p className="border-t border-[#293548] pt-2 text-[11px] text-[#94A3B8]">
+              15s strobe countdown protects against false alarms.
+            </p>
+          </Card>
+        </section>
+
+        {/* Autonomous Speakerphone Voice Triage Panel */}
         {speakerphoneActive && activeIncidentId && (
-          <Card className="border-red-500/60 bg-gradient-to-b from-red-950/40 to-zinc-900 shadow-xl shadow-red-950/30">
+          <Card className="border-[#E11D48] bg-[#162032]">
             <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base text-red-200">
-                  <PhoneCall className="h-5 w-5 animate-pulse text-red-400" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-base text-[#FB7185]">
+                  <PhoneCall className="h-5 w-5 animate-pulse" />
                   Speakerphone Bystander Mode ({activeIncidentId})
                 </CardTitle>
                 <Badge variant="critical" className="font-mono">
@@ -696,32 +868,34 @@ export default function SentinelPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="rounded-lg border border-red-500/30 bg-zinc-950 p-3 text-sm text-zinc-200">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-red-400">
+              <div className="rounded-[6px] border border-[#293548] bg-[#111827] p-3.5 text-sm">
+                <p className="flex items-center gap-2 font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
                   <Volume2 className="h-3.5 w-3.5" />
                   Audible Voice Prompt
                 </p>
-                <p className="mt-1 italic text-white">
+                <p className="mt-1 italic text-[#F1F5F9]">
                   &ldquo;Emergency detected. Are you awake? How many people are
                   hurt and where are they bleeding?&rdquo;
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs text-zinc-400">
+                <div className="flex justify-between text-xs text-[#94A3B8]">
                   <span>Auto-escalates to Unresponsive on 30s silence</span>
-                  <span className="font-mono">{silenceCountdown}s</span>
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] tabular-nums text-[#F1F5F9]">
+                    {silenceCountdown}s
+                  </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#293548]">
                   <div
-                    className="h-full bg-red-500 transition-all duration-1000"
+                    className="h-full bg-[#E11D48] transition-all duration-1000"
                     style={{ width: `${silencePercent}%` }}
                   />
                 </div>
               </div>
 
               <Button
-                variant={recording ? "default" : "outline"}
+                variant={recording ? "default" : "secondary"}
                 className="w-full py-5"
                 disabled={voiceSubmitting}
                 onClick={() => void toggleMicRecording()}
@@ -733,18 +907,18 @@ export default function SentinelPage() {
                   </>
                 ) : (
                   <>
-                    <Mic className="h-4 w-4 text-red-400" />
+                    <Mic className="h-4 w-4" />
                     Hold / Tap to Speak (Gnani.ai Multilingual STT)
                   </>
                 )}
               </Button>
 
-              <div className="space-y-2 border-t border-zinc-800 pt-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="space-y-2 border-t border-[#293548] pt-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
                   Simulate Bystander Voice Reply
                 </p>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   className="w-full justify-between text-left text-xs"
                   disabled={voiceSubmitting}
                   onClick={() =>
@@ -755,8 +929,8 @@ export default function SentinelPage() {
                   }
                 >
                   <span className="truncate pr-2">
-                    Preset 1 (Hinglish Multi-Victim): &ldquo;Bhaiya truck ne
-                    thok diya, do log gire hain...&rdquo;
+                    Simulate Hinglish Multi-Victim Reply: &ldquo;Bhaiya truck
+                    ne thok diya, do log gire hain...&rdquo;
                   </span>
                   <Badge variant="warning">AI Triage</Badge>
                 </Button>
@@ -767,41 +941,43 @@ export default function SentinelPage() {
                   disabled={voiceSubmitting}
                   onClick={() => void triggerSilenceEscalation(activeIncidentId)}
                 >
-                  <span>Preset 2 (Simulate 30s Silence)</span>
+                  <span>Simulate 30s Silence Escalation</span>
                   <Badge variant="critical">Auto-Escalate</Badge>
                 </Button>
               </div>
 
               {voiceError && (
-                <p className="font-mono text-xs text-amber-400">{voiceError}</p>
+                <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-[#F59E0B]">
+                  {voiceError}
+                </p>
               )}
             </CardContent>
           </Card>
         )}
 
         {triageCompleted && (
-          <Card className="border-emerald-500/40 bg-emerald-950/30">
-            <CardContent className="space-y-2 p-4 text-sm text-emerald-100">
+          <Card className="border-[#10B981] bg-[#162032]">
+            <CardContent className="space-y-2 p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-emerald-300">
+                <span className="font-semibold text-[#10B981]">
                   Voice Triage Synced — {triageCompleted.id}
                 </span>
-                <Badge variant="success">
+                <Badge variant="cyan">
                   {triageCompleted.triage_engine_used ?? "Processed"}
                 </Badge>
               </div>
-              <p className="text-xs text-zinc-200">
+              <p className="text-xs text-[#F1F5F9]">
                 Consciousness:{" "}
-                <span className="font-semibold text-white">
+                <span className="font-semibold">
                   {triageCompleted.consciousness}
                 </span>{" "}
                 · Ambulances Dispatched:{" "}
-                <span className="font-mono font-bold text-white">
+                <span className="font-[family-name:var(--font-jetbrains-mono)] font-bold tabular-nums">
                   {triageCompleted.ambulances_dispatched ?? 1}
                 </span>
               </p>
               {triageCompleted.bystander_transcript && (
-                <p className="rounded border border-emerald-500/20 bg-zinc-950/70 p-2 text-xs italic text-zinc-300">
+                <p className="rounded-[6px] border border-[#293548] bg-[#111827] p-2.5 text-xs italic text-[#94A3B8]">
                   &ldquo;{triageCompleted.bystander_transcript}&rdquo;
                 </p>
               )}
@@ -809,46 +985,28 @@ export default function SentinelPage() {
           </Card>
         )}
 
-        {submitError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/40 bg-red-950/60 p-4 text-sm text-red-200"
-          >
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
-              <div>
-                <p className="font-semibold text-red-300">
-                  Failed to transmit SOS impact
-                </p>
-                <p className="mt-1 font-mono text-xs text-red-200/90">
-                  {submitError}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <Card className="border-red-500/30 bg-gradient-to-b from-red-950/25 to-zinc-900">
+        {/* Scenario Simulator Panel */}
+        <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-base text-red-300">
-              <ShieldAlert className="h-5 w-5 text-red-500" />
-              Scenario Simulator
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ShieldAlert className="h-5 w-5 text-[#FB7185]" />
+              Kinematics Scenario Simulator
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <Button
-              variant="secondary"
-              className="w-full justify-between border-zinc-700 py-6 text-left"
+              variant="outline"
+              className="h-auto w-full justify-between py-3.5 text-left"
               disabled={submitting}
               onClick={() => void dispatchImpact(4.2, 5, 18)}
             >
-              <span>[A] Phone Drop (4.2G @ 5 km/h)</span>
+              <span>[A] Phone Drop (4.2G @ 5 km/h — False Alarm Filter)</span>
               <Badge variant="success">Instant Filter Test</Badge>
             </Button>
 
             <Button
               variant="outline"
-              className="w-full justify-between border-amber-500/40 bg-amber-950/20 py-6 text-left text-amber-100 hover:bg-amber-950/40"
+              className="h-auto w-full justify-between border-[#F59E0B]/40 bg-[#1E293B] py-3.5 text-left hover:border-[#F59E0B]"
               disabled={submitting}
               onClick={() =>
                 startCountdown({
@@ -865,7 +1023,7 @@ export default function SentinelPage() {
 
             <Button
               size="lg"
-              className="w-full justify-between py-7 text-left font-bold"
+              className="h-auto w-full justify-between py-4 text-left font-bold"
               disabled={submitting}
               onClick={() =>
                 startCountdown({
@@ -879,79 +1037,8 @@ export default function SentinelPage() {
               <span>
                 [C] High-Velocity Highway Crash (6.8G @ 65 km/h, 82° tilt)
               </span>
-              <Badge variant="critical">15s Strobe</Badge>
+              <Badge variant="neutral">15s Strobe</Badge>
             </Button>
-
-            <p className="text-center text-xs text-zinc-400">
-              Scenario A calls <span className="font-mono">/api/impact</span>{" "}
-              immediately; Scenarios B &amp; C launch the 15-second Night Strobe
-              Beacon.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-red-400" />
-              GPS Coordinates
-            </CardTitle>
-            <Button variant="outline" size="sm" onClick={refreshGps}>
-              <Compass className="h-3.5 w-3.5" />
-              Refresh GPS
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-baseline justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3">
-              <span className="font-mono text-xl font-bold tracking-tight text-white">
-                {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
-              </span>
-              <Badge variant={gpsSource === "live" ? "success" : "warning"}>
-                {gpsSource === "live" ? "LIVE GPS" : "KOLKATA DEFAULT"}
-              </Badge>
-            </div>
-            <p className="text-xs text-zinc-400">
-              EM Bypass / Beleghata corridor fallback coordinates are preloaded
-              when browser geolocation is unavailable.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Smartphone className="h-4 w-4 text-red-400" />
-              Accelerometer (DeviceMotionEvent)
-            </CardTitle>
-            <Button
-              variant={motionEnabled ? "secondary" : "outline"}
-              size="sm"
-              onClick={toggleMotionSensor}
-            >
-              {motionEnabled ? "Disable Sensor" : "Enable Motion Listener"}
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-3">
-              <div className="flex items-center gap-2 text-sm text-zinc-300">
-                <Gauge className="h-4 w-4 text-zinc-400" />
-                <span>Current Acceleration</span>
-              </div>
-              <span className="font-mono text-xl font-bold text-white">
-                {liveGForce.toFixed(2)} G
-              </span>
-            </div>
-            {motionError && (
-              <p className="text-xs text-amber-400">{motionError}</p>
-            )}
-            <p className="text-xs text-zinc-400">
-              Triggers 15-second strobe countdown when sustained acceleration
-              exceeds{" "}
-              <span className="font-mono text-zinc-200">
-                {IMPACT_THRESHOLD_G.toFixed(1)}G
-              </span>
-              .
-            </p>
           </CardContent>
         </Card>
       </div>

@@ -1,0 +1,16 @@
+{
+  "name": "PulseGrid Emergency Trauma Platform",
+  "short_name": "PulseGrid",
+  "description": "Autonomous Golden-Hour crash detection, multilingual voice triage, and capability-matched trauma hospital dispatch.",
+  "start_url": "/sentinel",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

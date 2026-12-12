@@ -1,19 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --background: #07090d;
-  --foreground: #f8fafc;
+  --background: #0b1120;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: #fb7185;
+  --color-on-primary: #4c0519;
+  --color-primary-container: #e11d48;
+  --color-on-primary-container: #ffffff;
+  --color-secondary: #22d3ee;
+  --color-on-secondary: #083344;
+  --color-secondary-container: #0e7490;
+  --color-on-secondary-container: #ffffff;
+  --color-tertiary: #38bdf8;
+  --color-on-tertiary: #082f49;
+  --color-tertiary-container: #0369a1;
+  --color-danger: #e11d48;
+  --color-warning: #f59e0b;
+  --color-success: #10b981;
+  --color-surface: #0b1120;
+  --color-surface-dim: #060a14;
+  --color-surface-container-lowest: #070b16;
+  --color-surface-container-low: #111827;
+  --color-surface-container: #162032;
+  --color-surface-container-high: #1e293b;
+  --color-surface-container-highest: #293548;
+  --color-on-surface: #f1f5f9;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline: #475569;
+  --color-outline-variant: #293548;
+  --font-sans: var(--font-plus-jakarta), Arial, Helvetica, sans-serif;
+  --font-headline: var(--font-space-grotesk), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-plus-jakarta), Arial, Helvetica, sans-serif;
+}
+
+@keyframes strobeFlash {
+  0%,
+  100% {
+    border-color: #e11d48;
+    background-color: rgba(225, 29, 72, 0.16);
+  }
+  50% {
+    border-color: #fb7185;
+    background-color: rgba(225, 29, 72, 0.34);
+  }
+}
+
+.strobe-active {
+  animation: strobeFlash 0.8s infinite;
 }
